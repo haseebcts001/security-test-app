@@ -10,6 +10,9 @@ import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
 import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
@@ -52,11 +55,22 @@ public class SecurityLabApplication {
 
     @Bean
     OpenAPI customOpenAPI() {
-        // A relative server URL makes Swagger use the current host and scheme,
-        // including HTTPS forwarded URLs in GitHub Codespaces.
-        return new OpenAPI().servers(List.of(
-                new Server().url("/").description("Current server")
-        ));
+        final String securitySchemeName = "bearerAuth";
+
+        return new OpenAPI()
+                .servers(List.of(
+                        new Server().url("/").description("Current server")
+                ))
+                .components(new Components()
+                        .addSecuritySchemes(securitySchemeName,
+                                new SecurityScheme()
+                                        .type(SecurityScheme.Type.HTTP)
+                                        .scheme("bearer")
+                                        .bearerFormat("JWT")
+                        )
+                )
+                .addSecurityItem(new SecurityRequirement()
+                        .addList(securitySchemeName));
     }
 
     @Bean
