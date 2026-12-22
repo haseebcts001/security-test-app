@@ -9,6 +9,8 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.servers.Server;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.Bean;
@@ -46,6 +48,15 @@ import org.springframework.web.server.ResponseStatusException;
 public class SecurityLabApplication {
     public static void main(String[] args) {
         SpringApplication.run(SecurityLabApplication.class, args);
+    }
+
+    @Bean
+    OpenAPI customOpenAPI() {
+        // A relative server URL makes Swagger use the current host and scheme,
+        // including HTTPS forwarded URLs in GitHub Codespaces.
+        return new OpenAPI().servers(List.of(
+                new Server().url("/").description("Current server")
+        ));
     }
 
     @Bean
